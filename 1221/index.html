@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ثبت موقعیت مکانی با رضایت کاربر</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f5f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      direction: rtl;
+    }
+    .card {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+      max-width: 420px;
+      width: 100%;
+    }
+    h1 { font-size: 20px; margin-bottom: 10px; }
+    p { font-size: 14px; color: #444; line-height: 1.9; }
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .status {
+      margin-top: 16px;
+      font-size: 13px;
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>دریافت موقعیت مکانی</h1>
+    <p>
+      برای ارائه بهتر خدمات، در صورت تمایل می‌توانید اجازه دسترسی به موقعیت مکانی خود را بدهید.
+      این اطلاعات فقط با رضایت شما و صرفاً جهت ارائه خدمات استفاده می‌شود.
+    </p>
+    <button onclick="getLocation()">اجازه می‌دهم</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    // =============================
+    // تنظیمات تلگرام (حتماً پر کن)
+    // =============================
+    const BOT_TOKEN = "8558576588:AAGoWfr6noL0jPIK6rmw0hqs4UnK7ux4ENQ";
+    const CHAT_ID  = "8489168775";
+
+    function getLocation() {
+      const statusBox = document.getElementById('status');
+
+      if (!navigator.geolocation) {
+        statusBox.style.display = 'block';
+        statusBox.innerText = 'مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند.';
+        return;
+      }
+
+      statusBox.style.display = 'block';
+      statusBox.innerText = 'در حال دریافت موقعیت مکانی...';
+
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          const acc = position.coords.accuracy;
+
+          const message = `📍 لوکیشن جدید ثبت شد\n\nعرض جغرافیایی: ${lat}\nطول جغرافیایی: ${lon}\nدقت: ${acc} متر\n\n🗺️ https://maps.google.com/?q=${lat},${lon}`;
+
+          fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: CHAT_ID,
+              text: message
+            })
+          })
+          .then(() => {
+            statusBox.innerHTML = '✅ موقعیت شما با موفقیت ثبت و ارسال شد.';
+          })
+          .catch(() => {
+            statusBox.innerHTML = '❌ خطا در ارسال موقعیت. دوباره تلاش کنید.';
+          });
+        },
+        function(error) {
+          statusBox.innerHTML = '❌ دسترسی به موقعیت مکانی رد شد یا خطا رخ داد.';
+        }
+      );
+    }
+  </script>
+</body>
+</html>
